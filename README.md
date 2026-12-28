@@ -4,7 +4,9 @@
 
 Analysis of 18.3 million Ecobici trips (December 2025 to November 2026) using Python, SQL and BigQuery.
 
-> **Status:** ingestion, analysis and forecasting model complete. Dashboard being deployed.
+### [Open the live dashboard](https://ecobicimonitor.streamlit.app/)
+
+If the app is asleep, press the button on screen and wait a moment for it to wake up.
 
 ## Key findings
 
@@ -42,7 +44,7 @@ Two LightGBM models predict departures and arrivals per station and hour for the
 |---|---|---|---|
 | Same hour last week | 2.35 | 2.22 | 83.9% |
 | 4-week average | 1.93 | 1.82 | 89.4% |
-| **LightGBM** | **1.76** | **1.66** | **91.0%** |
+| **LightGBM** | **1.76** | **1.66** | **91.3%** |
 
 *\*Each of the 42 working days in the test period, every method picks 20 stations. This is the actual deficit at those stations, relative to the 20 that turned out worst.*
 
@@ -57,7 +59,7 @@ Two LightGBM models predict departures and arrivals per station and hour for the
 3. **Demand table and analysis** ([`02_demanda_y_analisis.ipynb`](02_demanda_y_analisis.ipynb)): builds a table of 5.9 million rows, one per station and hour, including hours with no trips. An automatic check confirms that no trips are lost or duplicated.
 
 4. **Forecasting** ([`03_prediccion_demanda.ipynb`](03_prediccion_demanda.ipynb)): builds lag features in SQL, trains the models and compares them with two simple rules.
-5. **Dashboard** ([`app.py`](app.py)): a Streamlit app that replays October and November 2026. [`04_exportar_dashboard.ipynb`](04_exportar_dashboard.ipynb) exports its data, so it does not depend on BigQuery.
+5. **Dashboard** ([live app](https://ecobicimonitor.streamlit.app/), [`app.py`](app.py)): a Streamlit app that replays October and November 2026. [`04_exportar_dashboard.ipynb`](04_exportar_dashboard.ipynb) exports its data, so it does not depend on BigQuery.
 
 The notebooks and chart labels are in Spanish.
 
