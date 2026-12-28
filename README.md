@@ -4,7 +4,7 @@
 
 Analysis of 18.3 million Ecobici trips (December 2025 to November 2026) using Python, SQL and BigQuery.
 
-> **Status:** ingestion and analysis complete. Demand forecasting model in progress.
+> **Status:** ingestion, analysis and forecasting model complete. Dashboard being deployed.
 
 ## Key findings
 
@@ -34,11 +34,30 @@ Working days peak at 8 a.m. and 6 p.m., with 4,912 trips in the 6 p.m. hour. Wee
 
 ![Average trips by hour](figures/01_perfil_horario.png)
 
+## Can we forecast it?
+
+Two LightGBM models predict departures and arrivals per station and hour for the next day, using only data available at midnight. They were trained on January to August 2026, tuned on September and tested on October and November.
+
+| Method | Error, departures (MAE) | Error, arrivals (MAE) | Morning deficit covered* |
+|---|---|---|---|
+| Same hour last week | 2.35 | 2.22 | 83.9% |
+| 4-week average | 1.93 | 1.82 | 89.4% |
+| **LightGBM** | **1.76** | **1.66** | **91.0%** |
+
+*\*Each of the 42 working days in the test period, every method picks 20 stations. This is the actual deficit at those stations, relative to the 20 that turned out worst.*
+
+**The model reduces error by 9% against the 4-week average, but it barely changes which stations to visit.** Morning deficits are very regular, so I would start with the simple average and use the model when the number of bikes matters. The model also tends to underestimate the sharpest peaks, as the Buenavista example shows.
+
+![Actual and predicted departures at Buenavista](figures/05_prediccion_buenavista.png)
+
 ## How it works
 
 1. **Ingestion** ([`01_ingesta_ecobici.ipynb`](01_ingesta_ecobici.ipynb)): downloads 12 monthly CSV files, standardizes column names and dates, and loads them into BigQuery.
 2. **Cleaning:** removes trips longer than 3 hours or started before December 2025 (8,357 trips, 0.05%). Implausible ages are set to null, but the trip is kept because the bike still moved.
 3. **Demand table and analysis** ([`02_demanda_y_analisis.ipynb`](02_demanda_y_analisis.ipynb)): builds a table of 5.9 million rows, one per station and hour, including hours with no trips. An automatic check confirms that no trips are lost or duplicated.
+
+4. **Forecasting** ([`03_prediccion_demanda.ipynb`](03_prediccion_demanda.ipynb)): builds lag features in SQL, trains the models and compares them with two simple rules.
+5. **Dashboard** ([`app.py`](app.py)): a Streamlit app that replays October and November 2026. [`04_exportar_dashboard.ipynb`](04_exportar_dashboard.ipynb) exports its data, so it does not depend on BigQuery.
 
 The notebooks and chart labels are in Spanish.
 
@@ -52,16 +71,18 @@ The notebooks and chart labels are in Spanish.
 ## Run it yourself
 
 1. Create a Google Cloud project and use the [BigQuery sandbox](https://cloud.google.com/bigquery/docs/sandbox), which is free and needs no credit card.
-2. Open both notebooks in Google Colab and set `PROJECT_ID` to your own project.
+2. Open the notebooks in Google Colab and set `PROJECT_ID` to your own project.
 3. Run them in order.
 
 Sandbox tables expire after 60 days. Run the notebooks again to recreate them.
 
+To run only the dashboard: `pip install -r requirements.txt` and then `streamlit run app.py`.
+
 ## Next steps
 
-- [ ] Forecast hourly demand per station and compare it with a "same hour last week" baseline
-- [ ] Add weather data
-- [ ] Publish an interactive dashboard with priority stations
+- [ ] Add weather data to the model
+- [ ] Test whether the gain over the 4-week average is statistically reliable
+- [ ] Collect the live station feed to measure how long stations stay empty
 
 ## Data
 
